@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>SplitWire-Turkey</vendor>
+  <vendor_url>https://github.com/cagritaskn/SplitWire-Turkey</vendor_url>
+
+  <action id="com.splitwire.turkey.ctl">
+    <description>SplitWire-Turkey ağ tüneli ve DPI servislerini yönet</description>
+    <description xml:lang="en">Manage SplitWire-Turkey network tunnel and DPI services</description>
+    <message>SplitWire-Turkey servislerini başlatmak veya durdurmak için yönetici yetkisi gerekiyor.</message>
+    <message xml:lang="en">Authentication is required to start or stop SplitWire-Turkey services.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/splitwire-turkey/scripts/sw-ctl.sh</annotate>
+  </action>
+</policyconfig>

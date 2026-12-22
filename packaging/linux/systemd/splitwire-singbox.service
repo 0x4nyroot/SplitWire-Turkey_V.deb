@@ -1,0 +1,15 @@
+[Unit]
+Description=SplitWire-Turkey sing-box Discord-Only WARP Split-Tunnel
+After=network-online.target
+Wants=network-online.target
+Conflicts=splitwire-zapret.service
+
+[Service]
+Type=simple
+ExecStart=/usr/lib/splitwire-turkey/bin/sing-box run -c /etc/splitwire-turkey/singbox.json
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=1048576
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,17 @@
+[Unit]
+Description=SplitWire-Turkey Zapret (nfqws) 0ms DPI Bypass
+After=network-online.target
+Wants=network-online.target
+Conflicts=splitwire-singbox.service
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/splitwire-turkey/zapret.env
+ExecStartPre=/usr/lib/splitwire-turkey/scripts/sw-zapret-nft.sh start
+ExecStart=/bin/sh -c 'exec /usr/lib/splitwire-turkey/bin/nfqws --qnum=200 --fwmark=0x40000000 $NFQWS_ARGS'
+ExecStopPost=/usr/lib/splitwire-turkey/scripts/sw-zapret-nft.sh stop
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
