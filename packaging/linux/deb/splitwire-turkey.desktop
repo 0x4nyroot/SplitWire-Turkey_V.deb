@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=SplitWire-Turkey
+Comment=Discord-only DPI bypass and split-tunneling tool
+Comment[tr]=Yalnızca Discord için DPI aşımı ve bölünmüş tünelleme aracı
+Exec=/usr/bin/splitwire-turkey
+Icon=splitwire-turkey
+Terminal=false
+Categories=Network;Utility;
+StartupWMClass=SplitWireTurkey.Linux

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+mkdir -p /etc/splitwire-turkey /var/log/splitwire-turkey
+chmod 755 /usr/lib/splitwire-turkey/scripts/*.sh || true
+chmod 755 /usr/lib/splitwire-turkey/bin/* 2>/dev/null || true
+
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl daemon-reload || true
+fi
+
+if command -v update-desktop-database >/dev/null 2>&1; then
+  update-desktop-database /usr/share/applications || true
+fi

@@ -1,0 +1,11 @@
+Package: splitwire-turkey
+Version: 1.6.0
+Section: net
+Priority: optional
+Architecture: amd64
+Maintainer: Çağrı Taşkın <splitwire@users.noreply.github.com>
+Depends: systemd, iproute2, nftables, policykit-1 | pkexec, libx11-6, libice6, libsm6, libfontconfig1
+Description: Discord-only DPI bypass and WARP split-tunneling tool for Linux
+ SplitWire-Turkey routes only Discord (and optionally selected browsers)
+ through sing-box + WARP or Zapret (nfqws + nftables) without affecting
+ games or general system internet traffic.

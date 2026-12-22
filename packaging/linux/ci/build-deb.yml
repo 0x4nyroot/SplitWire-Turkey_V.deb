@@ -1,0 +1,32 @@
+name: Build Linux .deb Package
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+jobs:
+  build-deb:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install dpkg-dev
+        run: sudo apt-get update && sudo apt-get install -y dpkg-dev
+
+      - name: Build .deb package
+        run: |
+          chmod +x packaging/linux/build-deb.sh packaging/linux/scripts/*.sh
+          ./packaging/linux/build-deb.sh 1.6.0
+
+      - name: Upload .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: splitwire-turkey-deb-amd64
+          path: dist/splitwire-turkey_*_amd64.deb

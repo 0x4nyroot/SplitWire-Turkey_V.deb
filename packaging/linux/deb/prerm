@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl disable --now splitwire-singbox.service 2>/dev/null || true
+  systemctl disable --now splitwire-zapret.service 2>/dev/null || true
+fi
+
+if [ -x /usr/lib/splitwire-turkey/scripts/sw-zapret-nft.sh ]; then
+  /usr/lib/splitwire-turkey/scripts/sw-zapret-nft.sh stop 2>/dev/null || true
+fi
