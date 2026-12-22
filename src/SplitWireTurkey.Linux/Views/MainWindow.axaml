@@ -1,0 +1,155 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SplitWireTurkey.Linux.ViewModels"
+        x:Class="SplitWireTurkey.Linux.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="SplitWire-Turkey (Linux)"
+        Width="900" Height="620"
+        MinWidth="780" MinHeight="520"
+        WindowStartupLocation="CenterScreen">
+
+  <DockPanel Margin="16">
+    <!-- Üst Başlık ve Canlı Servis Durumu -->
+    <Border DockPanel.Dock="Top" Padding="12" CornerRadius="8" Background="#1E2430" Margin="0,0,0,12">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <TextBlock Text="SplitWire-Turkey" FontSize="20" FontWeight="Bold" Foreground="White" />
+          <TextBlock Text="{Binding AppVersion}" FontSize="12" Foreground="#9AA4B2" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+        </StackPanel>
+
+        <ComboBox Grid.Column="1"
+                  ItemsSource="{Binding AvailableLanguages}"
+                  SelectedItem="{Binding SelectedLanguage}"
+                  Width="84" Margin="0,0,10,0" />
+
+        <TextBlock Grid.Column="2"
+                   Text="{Binding ActiveEngineBadge}"
+                   Foreground="{Binding ActiveEngineColor}"
+                   FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
+
+        <Button Grid.Column="3" Content="Yenile"
+                Command="{Binding RefreshServiceStatusCommand}"
+                Padding="8,4" FontSize="12" />
+      </Grid>
+    </Border>
+
+    <!-- Alt Durum Çubuğu -->
+    <Border DockPanel.Dock="Bottom" Padding="10,8" CornerRadius="6" Background="#181C24" Margin="0,12,0,0">
+      <TextBlock Text="{Binding StatusMessage}" Foreground="#CBD5E1" FontSize="12" />
+    </Border>
+
+    <!-- Ana Sekmeler -->
+    <TabControl>
+      <TabItem Header="sing-box + WARP (Garanti)">
+        <ScrollViewer>
+          <StackPanel Spacing="12" Margin="12">
+            <TextBlock Text="Yalnızca Discord uygulaması ve ses UDP trafiği WARP üzerinden tünellenir. Oyunlar ve genel internet +0 ms doğrudan bağlanır."
+                       TextWrapping="Wrap" Foreground="#CBD5E1" />
+
+            <CheckBox IsChecked="{Binding IncludeBrowsers}" Content="Tarayıcılar için de tünelleme yap (Chrome, Firefox, Brave, Vivaldi, Edge)" />
+
+            <StackPanel Spacing="4">
+              <TextBlock Text="WARP+ Lisans Anahtarı (İsteğe Bağlı)" FontSize="12" Foreground="#9AA4B2" />
+              <TextBox Text="{Binding WarpPlusKey}" Watermark="Boş bırakılırsa ücretsiz WARP kullanılır" Width="380" HorizontalAlignment="Left" />
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="Ekstra Tünellenecek Süreç Adları (İsteğe Bağlı, örn: spotify)" FontSize="12" Foreground="#9AA4B2" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox Text="{Binding CustomProcessInput}" Watermark="Süreç adı (process_name)" Width="240" />
+                <Button Content="Ekle" Command="{Binding AddCustomProcessCommand}" />
+              </StackPanel>
+              <ItemsControl ItemsSource="{Binding CustomProcesses}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <Border Background="#263042" CornerRadius="4" Padding="8,4" Margin="0,4,6,0">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="{Binding .}" VerticalAlignment="Center" FontSize="12" />
+                        <Button Content="×"
+                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RemoveCustomProcessCommand}"
+                                CommandParameter="{Binding .}"
+                                Padding="4,0" FontSize="11" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,4,0,0">
+              <Button Content="WARP Split-Tunnel Kur &amp; Başlat"
+                      Command="{Binding StartSingBoxWarpCommand}"
+                      IsEnabled="{Binding !IsBusy}" />
+              <Button Content="Servisi Durdur"
+                      Command="{Binding StopSingBoxWarpCommand}"
+                      IsEnabled="{Binding !IsBusy}" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="Zapret / nfqws (0 ms)">
+        <StackPanel Spacing="12" Margin="12">
+          <TextBlock Text="Tünel kullanmadan nftables + nfqws ile doğrudan DPI aşımı yapar (oyunlarda ve seste +0 ms ek gecikme)."
+                     TextWrapping="Wrap" Foreground="#CBD5E1" />
+          <StackPanel Spacing="4">
+            <TextBlock Text="Hazır İSS Profili" FontSize="12" Foreground="#9AA4B2" />
+            <ComboBox ItemsSource="{Binding ZapretPresets}"
+                      SelectedItem="{Binding SelectedZapretPreset}"
+                      Width="420" HorizontalAlignment="Left">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <TextBlock Text="nfqws Parametreleri (İsteğe Bağlı Düzenle)" FontSize="12" Foreground="#9AA4B2" />
+            <TextBox Text="{Binding ZapretArguments}" AcceptsReturn="True" TextWrapping="Wrap" Height="72" FontFamily="Monospace" FontSize="12" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Content="Otomatik Kurulum (Dene &amp; Kur)"
+                    Command="{Binding AutoSetupZapretCommand}"
+                    IsEnabled="{Binding !IsBusy}" />
+            <Button Content="Seçili Ayarla Başlat"
+                    Command="{Binding StartZapretPresetCommand}"
+                    IsEnabled="{Binding !IsBusy}" />
+            <Button Content="Zapret'i Durdur"
+                    Command="{Binding StopZapretCommand}"
+                    IsEnabled="{Binding !IsBusy}" />
+          </StackPanel>
+        </StackPanel>
+      </TabItem>
+
+      <TabItem Header="Bağlantı Testi">
+        <StackPanel Spacing="12" Margin="12">
+          <Button Content="Discord Bağlantısını Test Et"
+                  Command="{Binding RunDiscordDiagnosticCommand}"
+                  IsEnabled="{Binding !IsBusy}" />
+          <Border Padding="10" CornerRadius="6" Background="#11151C">
+            <TextBlock Text="{Binding DiagnosticOutput}" FontFamily="Monospace" FontSize="12" TextWrapping="Wrap" />
+          </Border>
+        </StackPanel>
+      </TabItem>
+
+      <TabItem Header="Servis Logları">
+        <DockPanel Margin="12">
+          <Button DockPanel.Dock="Top" Content="Logları Yenile"
+                  Command="{Binding RefreshLogsCommand}"
+                  HorizontalAlignment="Left" Margin="0,0,0,10" />
+          <Border Padding="10" CornerRadius="6" Background="#11151C">
+            <ScrollViewer>
+              <TextBlock Text="{Binding LogOutput}" FontFamily="Monospace" FontSize="11" TextWrapping="Wrap" />
+            </ScrollViewer>
+          </Border>
+        </DockPanel>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>
