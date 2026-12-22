@@ -12,3 +12,6 @@ src/Prerequisites/.NET 8.0/windowsdesktop-runtime-*.exe
 
 # Logs produced while testing the bundled tools
 src/SplitWireTurkey/Resources/**/*.log
+
+# Downloaded external Linux binaries for .deb packaging
+packaging/linux/bin/
