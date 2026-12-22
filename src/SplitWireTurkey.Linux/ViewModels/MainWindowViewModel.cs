@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using Avalonia;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -17,7 +19,7 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly DispatcherTimer _statusTimer;
 
     [ObservableProperty]
-    private string _appVersion = $"v{VersionHelper.GetProductVersion()} (Linux)";
+    private string _appVersion = "v1.6.0";
 
     [ObservableProperty]
     private string _selectedLanguage = LanguageManager.CurrentLanguage;
@@ -47,7 +49,18 @@ public partial class MainWindowViewModel : ObservableObject
     private string _activeEngineColor = "#9AA4B2";
 
     [ObservableProperty]
+    private bool _isConnected;
+
+    [ObservableProperty]
+    private string _glowColor = "#5865F2";
+
+    [ObservableProperty]
     private bool _isBusy;
+
+    [ObservableProperty]
+    private bool _isDarkMode = true;
+
+    public string ThemeButtonLabel => IsDarkMode ? "Açık" : "Koyu";
 
     [ObservableProperty]
     private ZapretPreset? _selectedZapretPreset;
@@ -67,6 +80,8 @@ public partial class MainWindowViewModel : ObservableObject
         _selectedLanguage = _settings.Language;
         _includeBrowsers = _settings.IncludeBrowsers;
         _warpPlusKey = _settings.WarpPlusLicenseKey;
+        _isDarkMode = _settings.IsDarkMode;
+        ApplyTheme(_isDarkMode);
 
         foreach (var proc in _settings.CustomProcessNames)
             CustomProcesses.Add(proc);
@@ -115,6 +130,23 @@ public partial class MainWindowViewModel : ObservableObject
         SettingsStore.Save(_settings);
     }
 
+    partial void OnIsDarkModeChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ThemeButtonLabel));
+        ApplyTheme(value);
+        _settings.IsDarkMode = value;
+        SettingsStore.Save(_settings);
+    }
+
+    [RelayCommand]
+    private void ToggleTheme() => IsDarkMode = !IsDarkMode;
+
+    private static void ApplyTheme(bool dark)
+    {
+        if (Application.Current != null)
+            Application.Current.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+    }
+
     [RelayCommand]
     private void AddCustomProcess()
     {
@@ -147,24 +179,30 @@ public partial class MainWindowViewModel : ObservableObject
 
             if (singBoxActive)
             {
-                ActiveEngineBadge = "Aktif: sing-box + WARP (Sadece Discord)";
+                ActiveEngineBadge = "Aktif: WARP Tüneli";
                 ActiveEngineColor = "#4ADE80";
+                GlowColor = "#5865F2";
+                IsConnected = true;
             }
             else if (zapretActive)
             {
-                ActiveEngineBadge = "Aktif: Zapret / nfqws (0 ms)";
+                ActiveEngineBadge = "Aktif: Zapret";
                 ActiveEngineColor = "#38BDF8";
+                GlowColor = "#38BDF8";
+                IsConnected = true;
             }
             else
             {
-                ActiveEngineBadge = "Pasif (Servis Çalışmıyor)";
+                ActiveEngineBadge = "Pasif";
                 ActiveEngineColor = "#9AA4B2";
+                IsConnected = false;
             }
         }
         catch
         {
             ActiveEngineBadge = "Durum okunamadı";
             ActiveEngineColor = "#F87171";
+            IsConnected = false;
         }
     }
 
