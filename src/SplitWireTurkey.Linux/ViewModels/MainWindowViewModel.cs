@@ -180,15 +180,15 @@ public partial class MainWindowViewModel : ObservableObject
             if (singBoxActive)
             {
                 ActiveEngineBadge = "Aktif: WARP Tüneli";
-                ActiveEngineColor = "#4ADE80";
-                GlowColor = "#5865F2";
+                ActiveEngineColor = "#22FF88";
+                GlowColor = "#6D7BFF";
                 IsConnected = true;
             }
             else if (zapretActive)
             {
                 ActiveEngineBadge = "Aktif: Zapret";
-                ActiveEngineColor = "#38BDF8";
-                GlowColor = "#38BDF8";
+                ActiveEngineColor = "#00E5FF";
+                GlowColor = "#00D4FF";
                 IsConnected = true;
             }
             else

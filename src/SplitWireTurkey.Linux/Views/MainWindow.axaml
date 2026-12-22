@@ -13,19 +13,19 @@
     <!-- Bağlandığında arka planda nefes alan SplitWire glow efekti -->
     <Canvas IsHitTestVisible="False" IsVisible="{Binding IsConnected}" ClipToBounds="True">
       <Ellipse Classes="breathing-glow"
-               Width="560" Height="560"
+               Width="600" Height="600"
                Canvas.Left="-140" Canvas.Top="-180"
                Fill="{Binding GlowColor}">
         <Ellipse.Effect>
-          <BlurEffect Radius="130" />
+          <BlurEffect Radius="110" />
         </Ellipse.Effect>
       </Ellipse>
       <Ellipse Classes="breathing-glow"
-               Width="460" Height="460"
+               Width="520" Height="520"
                Canvas.Right="-120" Canvas.Bottom="-160"
-               Fill="#22C55E">
+               Fill="#00FF9D">
         <Ellipse.Effect>
-          <BlurEffect Radius="130" />
+          <BlurEffect Radius="110" />
         </Ellipse.Effect>
       </Ellipse>
     </Canvas>
