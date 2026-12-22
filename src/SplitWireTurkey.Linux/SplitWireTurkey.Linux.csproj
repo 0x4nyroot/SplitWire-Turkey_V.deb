@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <AssemblyName>SplitWireTurkey.Linux</AssemblyName>
+    <RootNamespace>SplitWireTurkey.Linux</RootNamespace>
+    <Version>1.6.0</Version>
+    <AssemblyTitle>SplitWire-Turkey</AssemblyTitle>
+    <Product>SplitWire-Turkey</Product>
+    <Company>Çağrı Taşkın</Company>
+    <Copyright>© 2025-2026 Çağrı Taşkın</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.3" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SplitWireTurkey.Core\SplitWireTurkey.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="..\SplitWireTurkey\Resources\splitwire-logo-128.png" Link="Assets\splitwire-logo-128.png" Condition="Exists('..\SplitWireTurkey\Resources\splitwire-logo-128.png')" />
+    <AvaloniaResource Include="..\SplitWireTurkey\Resources\Poppins-Regular.ttf" Link="Assets\Fonts\Poppins-Regular.ttf" Condition="Exists('..\SplitWireTurkey\Resources\Poppins-Regular.ttf')" />
+    <AvaloniaResource Include="..\SplitWireTurkey\Resources\Poppins-Bold.ttf" Link="Assets\Fonts\Poppins-Bold.ttf" Condition="Exists('..\SplitWireTurkey\Resources\Poppins-Bold.ttf')" />
+    <Content Include="..\SplitWireTurkey\Resources\Languages\*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>res\Languages\%(Filename)%(Extension)</Link>
+    </Content>
+  </ItemGroup>
+
+</Project>
