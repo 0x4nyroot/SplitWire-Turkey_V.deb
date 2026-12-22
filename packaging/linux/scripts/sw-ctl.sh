@@ -34,7 +34,7 @@ case "$ACTION" in
       install -m 0644 "$SRC_HOSTLIST" "$ETC_DIR/discord-hosts.txt"
     fi
     NFQWS_ARGS_VALUE="$(cat "$SRC_ARGS")"
-    printf 'NFQWS_ARGS=%q\n' "$NFQWS_ARGS_VALUE" > "$ETC_DIR/zapret.env"
+    printf 'NFQWS_ARGS="%s"\n' "$NFQWS_ARGS_VALUE" > "$ETC_DIR/zapret.env"
     chmod 0644 "$ETC_DIR/zapret.env"
     systemctl stop splitwire-singbox.service 2>/dev/null || true
     systemctl enable --now splitwire-zapret.service

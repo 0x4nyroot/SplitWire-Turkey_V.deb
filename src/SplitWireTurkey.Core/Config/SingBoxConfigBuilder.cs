@@ -4,7 +4,7 @@ namespace SplitWireTurkey.Core.Config;
 
 /// <summary>
 /// Yalnızca Discord'u (ve isteğe bağlı tarayıcıları) WARP'a yönlendiren,
-/// oyunları ve genel interneti kesinlikle direct çıkışında tutan sing-box konfigürasyonu üretir.
+/// oyunları ve genel interneti kesinlikle direct çıkışında tutan sing-box 1.14+ konfigürasyonu üretir.
 /// </summary>
 public static class SingBoxConfigBuilder
 {
@@ -87,8 +87,8 @@ public static class SingBoxConfigBuilder
             {
                 servers = new object[]
                 {
-                    new { tag = "dns-doh", address = "https://1.1.1.1/dns-query", detour = "warp-out" },
-                    new { tag = "dns-local", address = "local", detour = "direct-out" }
+                    new { type = "https", tag = "dns-doh", server = "1.1.1.1", detour = "warp-out" },
+                    new { type = "local", tag = "dns-local" }
                 },
                 rules = new object[]
                 {
@@ -103,37 +103,47 @@ public static class SingBoxConfigBuilder
                     type = "tun",
                     tag = "tun-in",
                     interface_name = "sw-tun0",
-                    inet4_address = "172.19.0.1/30",
+                    address = new[] { "172.19.0.1/30" },
                     mtu = 1280,
                     auto_route = true,
                     strict_route = false,
-                    inet4_route_address = routeAddresses,
-                    stack = "system",
-                    sniff = true
+                    route_address = routeAddresses,
+                    stack = "system"
                 }
             },
-            outbounds = new object[]
+            endpoints = new object[]
             {
                 new
                 {
                     type = "wireguard",
                     tag = "warp-out",
-                    server = profile.EndpointHost,
-                    server_port = profile.EndpointPort,
-                    local_address = localAddresses,
+                    address = localAddresses,
                     private_key = profile.PrivateKey,
-                    peer_public_key = profile.PeerPublicKey,
-                    mtu = 1280
-                },
-                new { type = "direct", tag = "direct-out" },
-                new { type = "dns", tag = "dns-out" }
+                    mtu = 1280,
+                    peers = new object[]
+                    {
+                        new
+                        {
+                            address = profile.EndpointHost,
+                            port = profile.EndpointPort,
+                            public_key = profile.PeerPublicKey,
+                            allowed_ips = new[] { "0.0.0.0/0", "::/0" }
+                        }
+                    }
+                }
+            },
+            outbounds = new object[]
+            {
+                new { type = "direct", tag = "direct-out" }
             },
             route = new
             {
                 auto_detect_interface = true,
+                default_domain_resolver = "dns-local",
                 rules = new object[]
                 {
-                    new { protocol = "dns", outbound = "dns-out" },
+                    new { action = "sniff" },
+                    new { protocol = "dns", action = "hijack-dns" },
                     new { process_name = processes.Distinct(StringComparer.OrdinalIgnoreCase).ToArray(), outbound = "warp-out" },
                     new { domain_suffix = DiscordDomains, outbound = "warp-out" },
                     new { ip_cidr = DiscordIpCidrs, outbound = "warp-out" }

@@ -8,7 +8,7 @@ Conflicts=splitwire-singbox.service
 Type=simple
 EnvironmentFile=/etc/splitwire-turkey/zapret.env
 ExecStartPre=/usr/lib/splitwire-turkey/scripts/sw-zapret-nft.sh start
-ExecStart=/bin/sh -c 'exec /usr/lib/splitwire-turkey/bin/nfqws --qnum=200 --fwmark=0x40000000 $NFQWS_ARGS'
+ExecStart=/bin/sh -c 'exec /usr/lib/splitwire-turkey/bin/nfqws --qnum=200 --dpi-desync-fwmark=0x40000000 $NFQWS_ARGS'
 ExecStopPost=/usr/lib/splitwire-turkey/scripts/sw-zapret-nft.sh stop
 Restart=on-failure
 RestartSec=3
