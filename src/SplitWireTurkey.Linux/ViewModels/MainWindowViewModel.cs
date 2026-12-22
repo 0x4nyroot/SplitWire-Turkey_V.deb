@@ -370,13 +370,29 @@ public partial class MainWindowViewModel : ObservableObject
         try
         {
             var lines = new List<string>();
+            bool allTlsOk = true;
+            bool anyDnsPoisoned = false;
+
             foreach (var host in DiscordConnectionTester.DiagnosedHosts)
             {
                 var d = await DiscordConnectionTester.DiagnoseHostAsync(host);
-                var sys = d.SystemIps.Length > 0 ? string.Join(", ", d.SystemIps) : "yok";
+                var sys = d.SystemIps.Length > 0 ? string.Join(", ", d.SystemIps) : "çözülemedi";
                 var doh = d.DohIps.Length > 0 ? string.Join(", ", d.DohIps) : "yok";
-                lines.Add($"{host} | DNS Zehirli: {(d.DnsPoisoned ? "EVET" : "Hayır")} | Sistem: {sys} | DoH: {doh} | TLS: {d.Tls}");
+                if (d.Tls != TlsResult.Ok) allTlsOk = false;
+                if (d.DnsPoisoned) anyDnsPoisoned = true;
+
+                var dnsTag = d.DnsPoisoned ? "Zehirli/Engelli" : "Temiz";
+                var tlsTag = d.Tls == TlsResult.Ok ? "AÇIK" : d.Tls.ToString();
+                lines.Add($"{host,-20} | DNS: {dnsTag,-15} ({sys}) | DoH: {doh} | TLS: {tlsTag}");
             }
+
+            lines.Add(string.Empty);
+            lines.Add(allTlsOk
+                ? "SONUÇ: Discord sunucularına TLS bağlantısı BAŞARILI. (Eğer tarayıcı/uygulama DNS zehirlenmesi yaşıyorsa WARP Tüneli kullanın.)"
+                : anyDnsPoisoned
+                    ? "SONUÇ: İSS DNS zehirlemesi ve/veya DPI engeli tespit edildi. WARP Tüneli veya Zapret başlatın."
+                    : "SONUÇ: Discord TLS bağlantısı engelleniyor. WARP Tüneli veya Zapret başlatın.");
+
             DiagnosticOutput = string.Join(Environment.NewLine, lines);
         }
         finally

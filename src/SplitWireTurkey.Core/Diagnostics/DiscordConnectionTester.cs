@@ -132,7 +132,8 @@ public static class DiscordConnectionTester
         var (sysV4, sysV6) = await ResolveSystemAsync(host);
         var doh = await ResolveDohAsync(host);
 
-        bool dnsPoisoned = sysV4.Length > 0 && !sysV4.Any(IsDiscordCloudflareIp);
+        bool dnsPoisoned = (sysV4.Length > 0 && !sysV4.Any(IsDiscordCloudflareIp)) ||
+                           (sysV4.Length == 0 && doh.Length > 0);
         bool ipv6Poisoned = sysV6.Any(IsFakeDiscordIpv6);
 
         var testIp = doh.FirstOrDefault() ?? sysV4.FirstOrDefault();
